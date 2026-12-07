@@ -1,7 +1,7 @@
 /* 黄金の風の金色＋マゼンタ＋白。レコード盤（スタンド＝洋楽）と単語カード（名前＝イタリア語）が下敷き */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#17141a,#f1edf4);--sub:light-dark(#645d6b,#b3abbb);--gold:#f2c230;--goldtx:light-dark(#8a6a00,#f2c230);--pink:light-dark(#c2185b,#f06292);--tile:light-dark(#f5f3f7,#1d1a21);--line:light-dark(#e5e1ea,#332e39)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
@@ -25,25 +25,37 @@ h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-wei
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-width:340px}}
 
-/* 検索と絞り込み */
+/* 目次と、検索・絞り込み。PC はまとめて上部に固定、スマホは目次だけ固定する */
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
-.bar .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:grid;gap:8px}
-.bar .row{display:flex;gap:8px;align-items:center}
-.bar .scroll{display:flex;gap:6px;flex:1}
+.bar .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.bar .scroll{display:flex;gap:6px}
+.toc .in{padding-bottom:0}
+.toc .m{display:none}
+.tools .in{display:grid;grid-template-columns:290px minmax(0,1fr);gap:8px;align-items:center}
+.tools .hit{grid-column:1/-1}
 .bar a,.chip{white-space:nowrap;color:var(--ink);text-decoration:none;padding:0 14px;border-radius:99px;background:var(--tile);font:inherit;font-size:14px;font-weight:700;min-height:40px;display:inline-flex;align-items:center;flex:none;border:1px solid transparent;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bar a:focus-visible,.bar input:focus-visible,.chip:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-.bar input{font:inherit;font-size:16px;width:240px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--tile);color:var(--ink)}
+.bar input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--tile);color:var(--ink)}
 .hit{color:var(--sub);font-size:14px}
 .hit:empty{display:none}
-@media(max-width:900px){.bar{position:static}.bar .row{flex-direction:column;align-items:stretch}.bar input{width:100%}}
+@media(max-width:900px){
+  html{scroll-padding-top:70px}
+  .bar{display:contents}
+  .toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .toc .in{padding-bottom:10px}
+  .toc .t{display:none}.toc .m{display:inline-flex}
+  .tools{border-bottom:1px solid var(--line)}
+  .tools .in{grid-template-columns:minmax(0,1fr)}
+}
 
 /* チーム別カード */
 .sec h2{font-size:clamp(26px,3.4vw,36px);display:flex;align-items:center;gap:12px}
 .sec h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--gold));flex:none}
 .sec .lead{color:var(--sub);margin:8px 0 22px;max-width:46em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+/* subgrid で同じ行のカードの「スタンド」欄の上端をそろえる */
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;background:var(--bg)}
 .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px 0}
 .card .who{font-weight:700;font-size:18px}
 .tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap;background:var(--tile);color:var(--sub)}
@@ -54,7 +66,7 @@ h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-wei
 .card .yomi{color:var(--sub);font-size:14px;margin-left:6px;font-family:"Zen Kaku Gothic New",sans-serif}
 .card .mean{font-weight:700;color:var(--pink);margin-top:2px}
 .card .desc{font-size:15px;margin-top:6px}
-.card .sd{margin-top:auto;background:var(--tile);padding:14px 18px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.card .sd{background:var(--tile);padding:14px 18px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
 .card .rec{width:40px;height:40px}
 .card .sn{font-weight:700;font-size:16px}
 .card .sn small{font-weight:400;color:var(--sub);font-size:12px;display:block}
@@ -75,7 +87,7 @@ h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-wei
 .trend h2{font-size:clamp(26px,3.4vw,36px)}
 .trend .lead{color:#b3abbb;margin:8px 0 26px;max-width:46em}
 .tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
-.tg h3{font-size:20px;margin-bottom:6px}
+.tg h3{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:18px;margin-bottom:6px}
 .tg h3.sub{margin-top:24px}
 .tg .note{color:#b3abbb;font-size:14px;margin:0 0 14px}
 .br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}

@@ -8,13 +8,17 @@ export const standByName = name => STANDS.find(s => s.name === name);
 const googleImages = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 const youtube = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 
-// { url, label, type } か null
+// 行き先は検索結果なので、ボタン名もそう書く。読み上げ名には検索語を入れる
+const imageSearch = q => ({ url: googleImages(q), label: 'Googleで画像検索', aria: '「' + q + '」をGoogleで画像検索（新しいタブ）', type: 'im' });
+const videoSearch = q => ({ url: youtube(q), label: 'YouTubeで検索', aria: '「' + q + '」をYouTubeで検索（新しいタブ）', type: 'yt' });
+
+// { url, label, aria, type } か null
 export function wordLink(word) {
-  return IMAGE_QUERY[word] ? { url: googleImages(IMAGE_QUERY[word]), label: '画像を見る', type: 'im' } : null;
+  return IMAGE_QUERY[word] ? imageSearch(IMAGE_QUERY[word]) : null;
 }
 export function standLink(name) {
-  if (MUSIC_QUERY[name]) return { url: youtube(MUSIC_QUERY[name]), label: 'YouTubeで聴く', type: 'yt' };
-  if (TAROT_QUERY[name]) return { url: googleImages(TAROT_QUERY[name]), label: 'カードの画像', type: 'im' };
+  if (MUSIC_QUERY[name]) return videoSearch(MUSIC_QUERY[name]);
+  if (TAROT_QUERY[name]) return imageSearch(TAROT_QUERY[name]);
   return null;
 }
 

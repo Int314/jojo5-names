@@ -14,13 +14,13 @@ test('キャラの種類は定義済みのものだけ', () => {
 
 test('どのキャラにも絵と代替テキストがある', () => {
   for (const ch of characters) {
-    assert.ok(existsSync(new URL('../images/' + ch.image + '.webp', import.meta.url)), ch.who + ' の ' + ch.image);
+    for (const w of [480, 960]) assert.ok(existsSync(new URL('../images/' + ch.image + '-' + w + '.webp', import.meta.url)), ch.who + ' の ' + ch.image + '-' + w);
     assert.ok(ch.alt, ch.who);
   }
 });
 
 test('絵はすべてどれかのキャラに使われている', () => {
-  const used = new Set(characters.map(c => c.image + '.webp'));
+  const used = new Set(characters.flatMap(c => [c.image + '-480.webp', c.image + '-960.webp']));
   for (const file of readdirSync(new URL('../images/', import.meta.url))) assert.ok(used.has(file), file);
 });
 
@@ -54,6 +54,10 @@ test('リンクは検索語を URL エンコードする', () => {
   assert.equal(standLink('メタリカ').type, 'yt');
   assert.equal(standLink('スタープラチナ').type, 'im');
   assert.equal(wordLink('Bucciarati'), null);
+  // 行き先が検索結果だと分かるボタン名と、検索語入りの読み上げ名
+  assert.equal(standLink('メタリカ').label, 'YouTubeで検索');
+  assert.match(standLink('メタリカ').aria, /Metallica/);
+  assert.equal(wordLink('Pesci').label, 'Googleで画像検索');
 });
 
 test('キャラはスタンドの元ネタのバンド名でも検索できる', () => {

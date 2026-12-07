@@ -3,18 +3,22 @@ import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matc
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const linkHtml = l => l ? '<div class="lks"><a class="lk ' + l.type + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></div>' : '';
+const linkHtml = l => l ? '<div class="lks"><a class="lk ' + l.type + '" href="' + esc(l.url) + '" target="_blank" rel="noopener" aria-label="' + esc(l.aria) + '">' + esc(l.label) + '</a></div>' : '';
 const nameKinds = Object.keys(NAME_KINDS);
 const RECORD = '<svg class="rec" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#17141a"/><circle cx="20" cy="20" r="13" fill="none" stroke="#3a3440"/><circle cx="20" cy="20" r="7" fill="#c2185b"/><circle cx="20" cy="20" r="2" fill="#f2c230"/></svg>';
 
 const state = { query: '', nameKind: ALL, standKind: ALL };
 
-function cardHtml(ch) {
+// カード幅はスマホで画面幅−余白、それ以外は最大でおよそ 400px（.grid の列幅）
+const IMG_SIZES = '(max-width: 700px) calc(100vw - 32px), 400px';
+const imgHtml = (ch, eager) => '<img class="pic" src="images/' + esc(ch.image) + '-480.webp" srcset="images/' + esc(ch.image) + '-480.webp 480w, images/' + esc(ch.image) + '-960.webp 960w" sizes="' + IMG_SIZES + '" alt="' + esc(ch.alt) + 'の水彩画" width="960" height="960" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async">';
+
+function cardHtml(ch, eager) {
   const st = ch.stand ? standByName(ch.stand) : null;
   const standPart = st
     ? '<div class="sn"><small>スタンド</small>' + esc(st.name) + '</div><div class="src"><b>元ネタ</b>　' + esc(st.source) + '</div><div class="ab">' + esc(st.ability) + '</div>' + linkHtml(standLink(st.name))
     : '<div class="sn"><small>スタンド</small>作中で描かれていない</div>';
-  return '<article class="card"><img class="pic" src="images/' + esc(ch.image) + '.webp" alt="' + esc(ch.alt) + 'の水彩画" width="640" height="640" loading="lazy" decoding="async">'
+  return '<article class="card">' + imgHtml(ch, eager)
     + '<div class="top"><div class="who">' + esc(ch.who) + '</div><span class="tag ' + NAME_KINDS[ch.kind].cls + '">' + esc(ch.kind) + '</span></div>'
     + '<div class="nm"><div>'
     + '<div class="word">' + esc(ch.word) + '<span class="yomi">' + esc(ch.yomi) + '</span></div>'
@@ -28,8 +32,9 @@ function renderStatic() {
     .map(([n, l]) => '<div><b>' + n + '</b><span>' + esc(l) + '</span></div>').join('');
   $('standCount').textContent = STANDS.length;
 
-  $('list').innerHTML = TEAMS.map(t => '<section class="sec band" id="' + t.id + '" style="--c:' + t.color + '"><div class="wrap"><h2>' + esc(t.name) + '</h2><p class="lead">' + esc(t.lead) + '</p><div class="grid">' + t.members.map(cardHtml).join('') + '</div></div></section>').join('');
-  $('nav').innerHTML = TEAMS.map(t => '<a href="#' + t.id + '">' + esc(t.name) + '</a>').join('') + '<a href="#trend">傾向</a><a href="#stands">スタンド一覧</a><a href="#dict">ミニ辞典</a>';
+  $('list').innerHTML = TEAMS.map(t => '<section class="sec band" id="' + t.id + '" style="--c:' + t.color + '"><div class="wrap"><h2>' + esc(t.name) + '</h2><p class="lead">' + esc(t.lead) + '</p><div class="grid">' + t.members.map((ch, i) => cardHtml(ch, t === TEAMS[0] && i < 3)).join('') + '</div></div></section>').join('');
+  // スマホはチーム名を並べると目次が横に長くなるので「キャラ」1つにまとめる
+  $('nav').innerHTML = '<a class="m" href="#list">キャラ</a>' + TEAMS.map(t => '<a class="t" href="#' + t.id + '">' + esc(t.name) + '</a>').join('') + '<a href="#trend">傾向</a><a href="#stands">スタンド一覧</a><a href="#dict">ミニ辞典</a>';
 
   const maxTeam = Math.max(...TEAMS.map(t => t.members.length));
   $('teams').style.setProperty('--max', maxTeam);
@@ -89,6 +94,7 @@ function apply() {
       if (ok) visible++;
     });
     sec.classList.toggle('hide', visible === 0);
+    $('nav').querySelector('a[href="#' + TEAMS[i].id + '"]').classList.toggle('hide', visible === 0);
     shown += visible;
   });
   const standsShown = renderStands();
