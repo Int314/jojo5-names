@@ -1,8 +1,10 @@
 // DOM に触らない部分。node のテストからも読み込む
-import { TEAMS, STANDS, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from './data.js';
+import { TEAMS, STANDS, SCENES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from './data.js';
 
 export const ALL = 'すべて';
 export const characters = TEAMS.flatMap(t => t.members);
+// [巻・話, 要旨] か undefined
+export const sceneOf = ch => SCENES[ch.who];
 export const standByName = name => STANDS.find(s => s.name === name);
 
 const googleImages = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);

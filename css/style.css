@@ -66,6 +66,9 @@ h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-wei
 .card .yomi{color:var(--sub);font-size:14px;margin-left:6px;font-family:"Zen Kaku Gothic New",sans-serif}
 .card .mean{font-weight:700;color:var(--pink);margin-top:2px}
 .card .desc{font-size:15px;margin-top:6px}
+.card .scene{font-size:14px;margin:10px 0 0;padding-left:10px;border-left:3px solid var(--pink)}
+.card .scene b{color:var(--pink);margin-right:8px}
+.card .scene span{color:var(--sub);margin-right:8px;white-space:nowrap}
 .card .sd{background:var(--tile);padding:14px 18px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
 .card .rec{width:40px;height:40px}
 .card .sn{font-weight:700;font-size:16px}

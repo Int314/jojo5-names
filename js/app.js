@@ -1,5 +1,5 @@
 import { TEAMS, STANDS, DICTIONARY, NAME_KINDS, STAND_KINDS, COUNTRIES } from './data.js';
-import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand, countBy } from './model.js';
+import { ALL, characters, sceneOf, standByName, wordLink, standLink, matchCharacter, matchStand, countBy } from './model.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,6 +13,8 @@ const state = { query: '', nameKind: ALL, standKind: ALL };
 const IMG_SIZES = '(max-width: 700px) calc(100vw - 32px), 400px';
 const imgHtml = (ch, eager) => '<img class="pic" src="images/' + esc(ch.image) + '-480.webp" srcset="images/' + esc(ch.image) + '-480.webp 480w, images/' + esc(ch.image) + '-960.webp 960w" sizes="' + IMG_SIZES + '" alt="' + esc(ch.alt) + 'の水彩画" width="960" height="960" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async">';
 
+const sceneHtml = sc => sc ? '<p class="scene"><b>名場面</b><span>' + esc(sc[0]) + '</span>' + esc(sc[1]) + '</p>' : '';
+
 function cardHtml(ch, eager) {
   const st = ch.stand ? standByName(ch.stand) : null;
   const standPart = st
@@ -22,7 +24,7 @@ function cardHtml(ch, eager) {
     + '<div class="top"><div class="who">' + esc(ch.who) + '</div><span class="tag ' + NAME_KINDS[ch.kind].cls + '">' + esc(ch.kind) + '</span></div>'
     + '<div class="nm"><div>'
     + '<div class="word">' + esc(ch.word) + '<span class="yomi">' + esc(ch.yomi) + '</span></div>'
-    + '<div class="mean">' + esc(ch.meaning) + '</div><div class="desc">' + esc(ch.desc) + '</div>' + linkHtml(wordLink(ch.word))
+    + '<div class="mean">' + esc(ch.meaning) + '</div><div class="desc">' + esc(ch.desc) + '</div>' + sceneHtml(sceneOf(ch)) + linkHtml(wordLink(ch.word))
     + '</div></div>'
     + '<div class="sd">' + RECORD + '<div>' + standPart + '</div></div></article>';
 }
