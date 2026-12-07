@@ -85,3 +85,10 @@ test('OGP 画像の URL はリポジトリにあるファイルを指す', () =>
   assert.ok(url.startsWith(base), url);
   assert.ok(existsSync(new URL('../' + url.slice(base.length), import.meta.url)), url);
 });
+
+test('index.html が読み込む手元のファイルはすべてある', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const paths = [...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => m[1]);
+  assert.ok(paths.includes('favicon.svg') && paths.includes('apple-touch-icon.png'));
+  for (const p of paths) assert.ok(existsSync(new URL('../' + p, import.meta.url)), p);
+});
