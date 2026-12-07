@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { TEAMS, STANDS, SCENES, NAME_KINDS, STAND_KINDS, COUNTRIES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from '../js/data.js';
+import { TEAMS, STANDS, QUOTES, NAME_KINDS, STAND_KINDS, COUNTRIES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from '../js/data.js';
 import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand } from '../js/model.js';
 
 test('キャラのスタンドはすべて一覧に載っている', () => {
@@ -109,11 +109,10 @@ test('チーム紹介の「N人中M人が食べ物」はデータと合う', () 
   }
 });
 
-test('名場面はいるキャラにだけ付き、巻・話と要旨がある', () => {
+test('名台詞はいるキャラにだけ付く', () => {
   const names = new Set(characters.map(c => c.who));
-  for (const [who, [where, gist]] of Object.entries(SCENES)) {
+  for (const [who, text] of Object.entries(QUOTES)) {
     assert.ok(names.has(who), who);
-    assert.match(where, /^\d+巻・\d+話$/, who);
-    assert.ok(gist, who);
+    assert.ok(text, who);
   }
 });
