@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { TEAMS, STANDS, NAME_KINDS, STAND_KINDS, COUNTRIES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from '../js/data.js';
 import { hasIcon } from '../js/icons.js';
 import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand } from '../js/model.js';
@@ -76,4 +76,12 @@ test('キャラの絞り込みは種類と検索語の両方を満たすもの�
 test('スタンドの絞り込みは種類と検索語の両方を満たすものだけ', () => {
   assert.equal(STANDS.filter(st => matchStand(st, { query: '', kind: 'タロット' })).length, 2);
   assert.deepEqual(STANDS.filter(st => matchStand(st, { query: 'ドイツ', kind: 'バンド' })).map(s => s.name), ['クラフト・ワーク', 'ミスター・プレジデント']);
+});
+
+test('OGP 画像の URL はリポジトリにあるファイルを指す', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const url = html.match(/property="og:image" content="([^"]+)"/)[1];
+  const base = 'https://int314.github.io/jojo5-names/';
+  assert.ok(url.startsWith(base), url);
+  assert.ok(existsSync(new URL('../' + url.slice(base.length), import.meta.url)), url);
 });
