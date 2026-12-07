@@ -1,11 +1,11 @@
 import { TEAMS, STANDS, DICTIONARY, NAME_KINDS, STAND_KINDS, COUNTRIES } from './data.js';
-import { icon, RECORD } from './icons.js';
 import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand, countBy } from './model.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const linkHtml = l => l ? '<div class="lks"><a class="lk ' + l.type + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></div>' : '';
 const nameKinds = Object.keys(NAME_KINDS);
+const RECORD = '<svg class="rec" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#17141a"/><circle cx="20" cy="20" r="13" fill="none" stroke="#3a3440"/><circle cx="20" cy="20" r="7" fill="#c2185b"/><circle cx="20" cy="20" r="2" fill="#f2c230"/></svg>';
 
 const state = { query: '', nameKind: ALL, standKind: ALL };
 
@@ -14,12 +14,9 @@ function cardHtml(ch) {
   const standPart = st
     ? '<div class="sn"><small>スタンド</small>' + esc(st.name) + '</div><div class="src"><b>元ネタ</b>　' + esc(st.source) + '</div><div class="ab">' + esc(st.ability) + '</div>' + linkHtml(standLink(st.name))
     : '<div class="sn"><small>スタンド</small>作中で描かれていない</div>';
-  const art = ch.image
-    ? '<img class="pic" src="images/food/' + esc(ch.image) + '.webp" alt="' + esc(ch.dish) + 'の水彩画" width="640" height="640" loading="lazy" decoding="async">'
-    : '';
-  return '<article class="card">' + art
+  return '<article class="card"><img class="pic" src="images/' + esc(ch.image) + '.webp" alt="' + esc(ch.alt) + 'の水彩画" width="640" height="640" loading="lazy" decoding="async">'
     + '<div class="top"><div class="who">' + esc(ch.who) + '</div><span class="tag ' + NAME_KINDS[ch.kind].cls + '">' + esc(ch.kind) + '</span></div>'
-    + '<div class="nm' + (ch.image ? ' noic' : '') + '">' + (ch.image ? '' : '<div class="ic">' + icon(ch.icon) + '</div>') + '<div>'
+    + '<div class="nm"><div>'
     + '<div class="word">' + esc(ch.word) + '<span class="yomi">' + esc(ch.yomi) + '</span></div>'
     + '<div class="mean">' + esc(ch.meaning) + '</div><div class="desc">' + esc(ch.desc) + '</div>' + linkHtml(wordLink(ch.word))
     + '</div></div>'
