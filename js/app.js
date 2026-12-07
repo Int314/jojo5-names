@@ -13,7 +13,7 @@ const state = { query: '', nameKind: ALL, standKind: ALL };
 const IMG_SIZES = '(max-width: 700px) calc(100vw - 32px), 400px';
 const imgHtml = (ch, eager) => '<img class="pic" src="images/' + esc(ch.image) + '-480.webp" srcset="images/' + esc(ch.image) + '-480.webp 480w, images/' + esc(ch.image) + '-960.webp 960w" sizes="' + IMG_SIZES + '" alt="' + esc(ch.alt) + 'の水彩画" width="960" height="960" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async">';
 
-const quoteHtml = q => q ? '<blockquote class="quote">「' + esc(q) + '」</blockquote>' : '';
+const quoteHtml = qs => (qs ?? []).map(q => '<blockquote class="quote">「' + esc(q) + '」</blockquote>').join('');
 
 function cardHtml(ch, eager) {
   const st = ch.stand ? standByName(ch.stand) : null;
