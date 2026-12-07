@@ -1,0 +1,35 @@
+// 単語の意味をイメージした簡単な図（キャラクターの絵ではない）
+const PLATE = '<ellipse cx="60" cy="68" rx="52" ry="15" fill="#d9d1c6"/><ellipse cx="60" cy="66" rx="52" ry="15" fill="#e9e4dc"/><ellipse cx="60" cy="63" rx="40" ry="11" fill="#fff"/>';
+
+const ICONS = {
+  sun: '<g stroke="#f5b21b" stroke-width="6" stroke-linecap="round"><path d="M60 4v12M60 74v12M19 45h12M89 45h12M31 16l8 8M81 66l8 8M89 16l-8 8M39 66l-8 8"/></g><circle cx="60" cy="45" r="21" fill="#f5b21b"/>',
+  lamb: PLATE + '<ellipse cx="56" cy="54" rx="30" ry="15" fill="#a5552a" transform="rotate(-12 56 54)"/><ellipse cx="50" cy="50" rx="18" ry="7" fill="#c4743f" transform="rotate(-12 50 50)"/><rect x="80" y="38" width="22" height="6" rx="3" fill="#f4efe6" transform="rotate(-20 80 38)"/><circle cx="101" cy="31" r="5" fill="#f4efe6"/>',
+  mix: '<circle cx="44" cy="40" r="22" fill="#e0412f" opacity=".85"/><circle cx="76" cy="40" r="22" fill="#3b6fd8" opacity=".85"/><circle cx="60" cy="62" r="22" fill="#f5b21b" opacity=".85"/>',
+  orange: '<circle cx="58" cy="50" r="32" fill="#f39a1e"/><circle cx="48" cy="38" r="7" fill="#fff" opacity=".25"/><path d="M58 18q10-16 26-8-10 14-26 8z" fill="#4c9a4f"/>',
+  panna: PLATE + '<path d="M38 60l6-38h32l6 38z" fill="#fbf3e2"/><ellipse cx="60" cy="60" rx="22" ry="5" fill="#f2e6cf"/><path d="M44 22h32q2 8-6 10-6 2-10 8-4-6-10-8-8-2-6-10z" fill="#b3202a"/>',
+  devil: '<path d="M30 60q0-34 30-34t30 34q0 18-30 18T30 60z" fill="#b3202a"/><path d="M38 34L28 8l22 20M82 34l10-26-22 20" fill="#b3202a"/><circle cx="48" cy="54" r="5" fill="#f5b21b"/><circle cx="72" cy="54" r="5" fill="#f5b21b"/><path d="M48 68q12 8 24 0" stroke="#17141a" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  double: '<rect x="14" y="26" width="40" height="40" rx="8" fill="#c2185b"/><rect x="66" y="26" width="40" height="40" rx="8" fill="#c2185b" opacity=".55"/><text x="60" y="54" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="22" fill="#17141a">×2</text>',
+  octopus: '<ellipse cx="60" cy="32" rx="22" ry="20" fill="#d9535a"/><circle cx="52" cy="36" r="4" fill="#fff"/><circle cx="68" cy="36" r="4" fill="#fff"/><circle cx="53" cy="37" r="2" fill="#17141a"/><circle cx="67" cy="37" r="2" fill="#17141a"/><g stroke="#d9535a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M42 48q-14 10-6 24"/><path d="M52 52q-6 14 0 24"/><path d="M68 52q6 14 0 24"/><path d="M78 48q14 10 6 24"/></g>',
+  warn: '<path d="M60 8l48 76H12z" fill="#f5b21b" stroke="#17141a" stroke-width="5" stroke-linejoin="round"/><rect x="55" y="32" width="10" height="28" rx="4" fill="#17141a"/><circle cx="60" cy="71" r="5" fill="#17141a"/>',
+  risotto: PLATE + '<ellipse cx="60" cy="56" rx="30" ry="12" fill="#1b1b1f"/><ellipse cx="58" cy="50" rx="20" ry="8" fill="#2a2a31"/><g fill="#fff" opacity=".45"><circle cx="48" cy="52" r="2"/><circle cx="66" cy="48" r="2"/><circle cx="72" cy="56" r="1.8"/></g>',
+  ham: PLATE + '<path d="M24 60q12-26 36-10t36-8q-10 24-36 16t-36 2z" fill="#e88a8a"/><path d="M24 60q12-26 36-10t36-8" stroke="#fbe9e4" stroke-width="5" fill="none"/>',
+  fish: '<ellipse cx="52" cy="45" rx="34" ry="18" fill="#5f8fb0"/><path d="M84 45l24-18v36z" fill="#4b7896"/><circle cx="32" cy="41" r="4" fill="#17141a"/><path d="M48 30q8 15 0 30M60 30q8 15 0 30" stroke="#86b0cc" stroke-width="3" fill="none"/>',
+  cheese: '<path d="M14 66L72 22l36 30v14z" fill="#f4c84a"/><path d="M14 66h94v10H14z" fill="#e3b231"/><path d="M14 66L72 22l36 30H14z" fill="#f7d566"/><g fill="#e3b231"><ellipse cx="54" cy="48" rx="6" ry="4"/><ellipse cx="78" cy="42" rx="4" ry="3"/><ellipse cx="38" cy="58" rx="4" ry="2.5"/></g>',
+  mirror: '<ellipse cx="60" cy="42" rx="27" ry="35" fill="#a5832f"/><ellipse cx="60" cy="42" rx="20" ry="28" fill="#bfe3ef"/><path d="M48 26l10-8M46 36l18-14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><rect x="56" y="76" width="8" height="10" rx="3" fill="#a5832f"/>',
+  melon: '<path d="M14 40a46 46 0 0 0 92 0z" fill="#6fa84a"/><path d="M20 40a40 40 0 0 0 80 0z" fill="#f5a35a"/><path d="M34 40a26 26 0 0 0 52 0z" fill="#f7b877"/>',
+  ice: '<path d="M30 34l26-12 30 10-26 13z" fill="#e4f5fb"/><path d="M30 34v30l30 13V45z" fill="#a9d9ea"/><path d="M60 45v32l26-12V32z" fill="#c8e8f3"/><path d="M38 40v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  sorbet: '<path d="M30 44h60q-4 22-30 22T30 44z" fill="#dbeef3"/><rect x="56" y="64" width="8" height="12" fill="#cfe3ea"/><ellipse cx="60" cy="78" rx="18" ry="4" fill="#cfe3ea"/><circle cx="46" cy="38" r="13" fill="#f6d55c"/><circle cx="72" cy="38" r="13" fill="#f39cb0"/><circle cx="60" cy="26" r="12" fill="#b9e08a"/>',
+  gelato: '<path d="M44 46l16 38 16-38z" fill="#d9a066"/><circle cx="60" cy="38" r="17" fill="#f7c6d0"/><circle cx="60" cy="20" r="13" fill="#fff3c4"/>',
+  shark: '<path d="M10 62q12-8 25 0t25 0 25 0 25 0v20H10z" fill="#7fb6d6"/><path d="M44 60q8-36 34-44-10 20-4 44z" fill="#6b7f8e"/>',
+  palette: '<path d="M60 14c28 0 46 14 46 30 0 10-10 12-18 10s-12 6-8 12c4 8-6 16-22 16-26 0-44-16-44-34s20-34 46-34z" fill="#e6c79a"/><circle cx="34" cy="42" r="6" fill="#e0412f"/><circle cx="46" cy="28" r="6" fill="#f5b21b"/><circle cx="64" cy="24" r="6" fill="#4c9a4f"/><circle cx="82" cy="30" r="6" fill="#3b6fd8"/><circle cx="46" cy="58" r="7" fill="#fff"/>',
+  choco: '<rect x="24" y="18" width="72" height="56" rx="5" fill="#5a3220"/><g stroke="#3e2014" stroke-width="2.5"><path d="M24 37h72M24 55h72M48 18v56M72 18v56"/></g>',
+  dry: '<path d="M14 70h92" stroke="#c99a5b" stroke-width="5" stroke-linecap="round"/><path d="M24 70l10-14 8 10 10-16 8 12 10-8 10 16" stroke="#c99a5b" stroke-width="3" fill="none"/><circle cx="84" cy="28" r="14" fill="#f5b21b"/>',
+  meat: PLATE + '<path d="M32 52q0-16 24-18t32 8q4 10-10 16t-28 2-18-8z" fill="#b33a3a"/><path d="M38 52q8-10 22-10t22 8" stroke="#f4dcd0" stroke-width="4" fill="none"/>',
+  sugar: '<g stroke="#d8cfc3" stroke-width="2" stroke-linejoin="round" fill="#fff"><path d="M22 50l18-8 18 8v20l-18 8-18-8z"/><path d="M62 46l18-8 18 8v20l-18 8-18-8z"/><path d="M42 26l18-8 18 8v18l-18 8-18-8z"/></g>',
+  salt: '<path d="M42 30h36v46q0 6-6 6H48q-6 0-6-6z" fill="#e8eef2" stroke="#c7d0d6" stroke-width="2"/><path d="M44 30q0-16 16-16t16 16z" fill="#b8c2c9"/><g fill="#7f8b93"><circle cx="54" cy="22" r="1.8"/><circle cx="60" cy="19" r="1.8"/><circle cx="66" cy="22" r="1.8"/></g>',
+  unknown: '<circle cx="60" cy="45" r="32" fill="none" stroke="#b3abbb" stroke-width="5" stroke-dasharray="6 7"/><path d="M50 36q0-12 10-12t10 10q0 6-8 10v6" stroke="#8b8394" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="62" cy="62" r="3.5" fill="#8b8394"/>',
+};
+
+export const hasIcon = key => key in ICONS;
+export const icon = key => '<svg viewBox="0 0 120 90" aria-hidden="true">' + ICONS[key] + '</svg>';
+export const RECORD = '<svg class="rec" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#17141a"/><circle cx="20" cy="20" r="13" fill="none" stroke="#3a3440"/><circle cx="20" cy="20" r="7" fill="#c2185b"/><circle cx="20" cy="20" r="2" fill="#f2c230"/></svg>';

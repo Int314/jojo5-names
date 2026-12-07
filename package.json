@@ -1,0 +1,8 @@
+{
+  "name": "jojo5-names",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

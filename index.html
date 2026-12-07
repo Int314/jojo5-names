@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ジョジョ5部 名前の由来図鑑</title>
+<meta name="description" content="『ジョジョの奇妙な冒険 黄金の風』のキャラ名のイタリア語の意味と、スタンド名の元ネタになった洋楽をまとめた非公式の図鑑です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>ジョジョ5部<br>名前の由来図鑑</h1>
+      <div class="it">Vento Aureo · nomi e Stand</div>
+      <p>『黄金の風』のキャラ名はイタリア語の単語から、スタンド名は洋楽のバンド名や曲名から付けられています。1人ずつ、名前の意味とスタンド名の元ネタを並べました。</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <svg viewBox="0 0 400 300" role="img" aria-label="レコード盤とイタリア語の単語カード">
+      <g class="spin">
+        <circle cx="200" cy="150" r="128" fill="#17141a"/>
+        <g fill="none" stroke="#3a3440" stroke-width="1.5"><circle cx="200" cy="150" r="118"/><circle cx="200" cy="150" r="106"/><circle cx="200" cy="150" r="94"/><circle cx="200" cy="150" r="82"/><circle cx="200" cy="150" r="70"/><circle cx="200" cy="150" r="58"/></g>
+        <path d="M120 80a110 110 0 0 1 60-38" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="200" cy="150" r="44" fill="#c2185b"/><circle cx="200" cy="150" r="30" fill="none" stroke="#f2c230" stroke-width="2"/><circle cx="200" cy="150" r="6" fill="#f2c230"/>
+        <path d="M184 132l6 0M210 168l6 0" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(-8 300 222)">
+        <rect x="222" y="176" width="164" height="100" rx="10" fill="#000" opacity=".18" transform="translate(6 8)"/>
+        <rect x="222" y="176" width="164" height="100" rx="10" fill="#fff"/>
+        <rect x="222" y="176" width="164" height="12" rx="6" fill="#c2185b"/>
+        <text x="238" y="222" font-family="Dela Gothic One, sans-serif" font-size="26" fill="#17141a">Pesci</text>
+        <text x="238" y="246" font-family="Zen Kaku Gothic New, sans-serif" font-size="14" fill="#645d6b">ペッシ ／ 魚（複数形）</text>
+        <path d="M238 258h120" stroke="#e5e1ea" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="in">
+    <div class="row">
+      <nav class="scroll" id="nav" aria-label="セクション"></nav>
+      <input id="q" type="search" placeholder="名前・意味・バンド名で検索" aria-label="ページ内を検索">
+    </div>
+    <div class="row"><div class="scroll" id="cats" role="group" aria-label="名前の由来の種類で絞り込む"></div></div>
+    <div class="hit" id="hit" aria-live="polite"></div>
+  </div>
+</div>
+
+<main id="list"></main>
+
+<section class="trend band" id="trend">
+  <div class="wrap">
+    <h2>名付けの傾向</h2>
+    <p class="lead">チームごとに名付けのルールがはっきりしています。暗殺チームはほぼ全員が食べ物、スタンド名はイギリスとアメリカの音楽がちょうど半々です。</p>
+    <div class="tg">
+      <div>
+        <h3>キャラ名の由来の種類</h3>
+        <p class="note">チーム別の内訳（1マス＝1人）</p>
+        <div class="teams" id="teams"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div>
+        <h3>スタンド名の元ネタの国</h3>
+        <p class="note">3部から続投の2体はタロットカード由来</p>
+        <div id="countries"></div>
+        <h3 class="sub">元ネタの種類</h3>
+        <div id="skinds"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stands band" id="stands">
+  <div class="wrap">
+    <h2>スタンド名の元ネタ一覧</h2>
+    <p class="lead">5部に登場するスタンド<span id="standCount"></span>体の元ネタと能力です。種類のボタンで絞り込めます。</p>
+    <div class="filters" id="filters"></div>
+    <table class="stack"><thead><tr><th>スタンド</th><th>使い手</th><th>元ネタ</th><th>国</th><th>能力</th></tr></thead><tbody id="stbody"></tbody></table>
+  </div>
+</section>
+
+<section class="dict band" id="dict">
+  <div class="wrap">
+    <h2>作中のイタリア語ミニ辞典</h2>
+    <p class="lead">キャラ名以外にも、組織名やセリフにイタリア語が使われています。</p>
+    <div class="dl" id="dl"></div>
+  </div>
+</section>
+
+<footer>
+  <p>画像とYouTubeのボタンは、Google画像検索とYouTube検索の結果を開くリンクです。アイコンは単語の意味をイメージした簡単な図で、キャラクターの絵ではありません。イタリア語の読みは原語に近いカタカナです。</p>
+  <p>このサイトは非公式のファンサイトで、原作者・出版社とは関係ありません。</p>
+  <p>© 2026 ジョジョ5部 名前の由来図鑑</p>
+</footer>
+</body>
+</html>

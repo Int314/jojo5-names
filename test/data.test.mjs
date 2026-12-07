@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TEAMS, STANDS, NAME_KINDS, STAND_KINDS, COUNTRIES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from '../js/data.js';
+import { hasIcon } from '../js/icons.js';
+import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand } from '../js/model.js';
+
+test('キャラのスタンドはすべて一覧に載っている', () => {
+  for (const ch of characters) if (ch.stand) assert.ok(standByName(ch.stand), ch.who + ' → ' + ch.stand);
+});
+
+test('キャラの種類とアイコンは定義済みのものだけ', () => {
+  for (const ch of characters) {
+    assert.ok(ch.kind in NAME_KINDS, ch.who);
+    assert.ok(hasIcon(ch.icon), ch.who + ' の ' + ch.icon);
+  }
+});
+
+test('スタンドの種類と国は傾向グラフの項目に入っている', () => {
+  for (const st of STANDS) {
+    assert.ok(STAND_KINDS.includes(st.kind), st.name);
+    assert.ok(COUNTRIES.includes(st.country), st.name);
+  }
+});
+
+test('名前とチーム ID は重複しない', () => {
+  const uniq = xs => new Set(xs).size === xs.length;
+  assert.ok(uniq(STANDS.map(s => s.name)));
+  assert.ok(uniq(characters.map(c => c.who)));
+  assert.ok(uniq(TEAMS.map(t => t.id)));
+});
+
+test('すべてのスタンドに試聴か画像のリンクがある', () => {
+  for (const st of STANDS) assert.ok(standLink(st.name), st.name);
+});
+
+test('検索語の表に存在しないキーがない', () => {
+  const words = new Set(characters.map(c => c.word));
+  const names = new Set(STANDS.map(s => s.name));
+  for (const k of Object.keys(IMAGE_QUERY)) assert.ok(words.has(k), k);
+  for (const k of [...Object.keys(MUSIC_QUERY), ...Object.keys(TAROT_QUERY)]) assert.ok(names.has(k), k);
+});
+
+test('リンクは検索語を URL エンコードする', () => {
+  assert.equal(wordLink('Pesci').url, 'https://www.google.com/search?tbm=isch&q=pesce%20all\'acqua%20pazza');
+  assert.equal(standLink('メタリカ').type, 'yt');
+  assert.equal(standLink('スタープラチナ').type, 'im');
+  assert.equal(wordLink('Bucciarati'), null);
+});
+
+test('キャラはスタンドの元ネタのバンド名でも検索できる', () => {
+  const hits = characters.filter(ch => matchCharacter(ch, { query: 'メタリカ', kind: ALL }));
+  assert.deepEqual(hits.map(c => c.who), ['リゾット・ネエロ']);
+});
+
+test('キャラの絞り込みは種類と検索語の両方を満たすものだけ', () => {
+  const food = characters.filter(ch => matchCharacter(ch, { query: '', kind: '食べ物' }));
+  assert.ok(food.every(c => c.kind === '食べ物'));
+  assert.equal(characters.filter(ch => matchCharacter(ch, { query: 'ghiaccio', kind: '食べ物' })).length, 0);
+  assert.equal(characters.filter(ch => matchCharacter(ch, { query: '  GHIACCIO ', kind: '単語' })).length, 1);
+});
+
+test('スタンドの絞り込みは種類と検索語の両方を満たすものだけ', () => {
+  assert.equal(STANDS.filter(st => matchStand(st, { query: '', kind: 'タロット' })).length, 2);
+  assert.deepEqual(STANDS.filter(st => matchStand(st, { query: 'ドイツ', kind: 'バンド' })).map(s => s.name), ['クラフト・ワーク', 'ミスター・プレジデント']);
+});

@@ -1,0 +1,93 @@
+import { TEAMS, STANDS, DICTIONARY, NAME_KINDS, STAND_KINDS, COUNTRIES } from './data.js';
+import { icon, RECORD } from './icons.js';
+import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand, countBy } from './model.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkHtml = l => l ? '<div class="lks"><a class="lk ' + l.type + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></div>' : '';
+const nameKinds = Object.keys(NAME_KINDS);
+
+const state = { query: '', nameKind: ALL, standKind: ALL };
+
+function cardHtml(ch) {
+  const st = ch.stand ? standByName(ch.stand) : null;
+  const standPart = st
+    ? '<div class="sn"><small>スタンド</small>' + esc(st.name) + '</div><div class="src"><b>元ネタ</b>　' + esc(st.source) + '</div><div class="ab">' + esc(st.ability) + '</div>' + linkHtml(standLink(st.name))
+    : '<div class="sn"><small>スタンド</small>作中で描かれていない</div>';
+  return '<article class="card">'
+    + '<div class="top"><div class="who">' + esc(ch.who) + '</div><span class="tag ' + NAME_KINDS[ch.kind].cls + '">' + esc(ch.kind) + '</span></div>'
+    + '<div class="nm"><div class="ic">' + icon(ch.icon) + '</div><div>'
+    + '<div class="word">' + esc(ch.word) + '<span class="yomi">' + esc(ch.yomi) + '</span></div>'
+    + '<div class="mean">' + esc(ch.meaning) + '</div><div class="desc">' + esc(ch.desc) + '</div>' + linkHtml(wordLink(ch.word))
+    + '</div></div>'
+    + '<div class="sd">' + RECORD + '<div>' + standPart + '</div></div></article>';
+}
+
+function renderStatic() {
+  $('stats').innerHTML = [[characters.length, 'キャラ'], [countBy(characters, 'kind', '食べ物'), '食べ物が由来'], [STANDS.length, 'スタンド']]
+    .map(([n, l]) => '<div><b>' + n + '</b><span>' + esc(l) + '</span></div>').join('');
+  $('standCount').textContent = STANDS.length;
+
+  $('list').innerHTML = TEAMS.map(t => '<section class="sec band" id="' + t.id + '" style="--c:' + t.color + '"><div class="wrap"><h2>' + esc(t.name) + '</h2><p class="lead">' + esc(t.lead) + '</p><div class="grid">' + t.members.map(cardHtml).join('') + '</div></div></section>').join('');
+  $('nav').innerHTML = TEAMS.map(t => '<a href="#' + t.id + '">' + esc(t.name) + '</a>').join('') + '<a href="#trend">傾向</a><a href="#stands">スタンド一覧</a><a href="#dict">ミニ辞典</a>';
+
+  $('teams').innerHTML = TEAMS.map(t => {
+    const label = t.name + '：' + nameKinds.map(k => k + ' ' + countBy(t.members, 'kind', k) + '人').join('、');
+    return '<div class="tm"><span>' + esc(t.name) + '</span><div class="st" role="img" aria-label="' + esc(label) + '">' + t.members.map(m => '<i style="background:' + NAME_KINDS[m.kind].color + '"></i>').join('') + '</div></div>';
+  }).join('');
+  $('legend').innerHTML = nameKinds.map(k => '<span style="--k:' + NAME_KINDS[k].color + '">' + esc(k) + ' ' + countBy(characters, 'kind', k) + '人</span>').join('');
+
+  const bars = (id, keys, field) => {
+    const max = Math.max(...keys.map(k => countBy(STANDS, field, k)));
+    $(id).innerHTML = keys.map(k => {
+      const n = countBy(STANDS, field, k);
+      return '<div class="br"><span>' + esc(k) + '</span><div class="t"><div class="f" style="width:' + (n / max * 100).toFixed(1) + '%"></div></div><span class="n">' + n + '体</span></div>';
+    }).join('');
+  };
+  bars('countries', COUNTRIES, 'country');
+  bars('skinds', STAND_KINDS, 'kind');
+
+  $('dl').innerHTML = DICTIONARY.map(d => '<div><b>' + esc(d.word) + '</b><i>' + esc(d.yomi) + '</i><p>' + esc(d.meaning) + '</p></div>').join('');
+}
+
+const chips = (attr, values, current, count, prefix = '') => values.map(v =>
+  '<button type="button" class="chip" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === current) + '">' + esc(prefix + v) + '（' + count(v) + '）</button>').join('');
+
+const STAND_LABELS = ['スタンド', '使い手', '元ネタ', '国', '能力'];
+
+function renderStands() {
+  $('filters').innerHTML = chips('k', [ALL, ...STAND_KINDS], state.standKind, k => k === ALL ? STANDS.length : countBy(STANDS, 'kind', k));
+  const rows = STANDS.filter(st => matchStand(st, { query: state.query, kind: state.standKind }));
+  $('stbody').innerHTML = rows.length
+    ? rows.map(st => {
+      const cells = [esc(st.name), esc(st.user), esc(st.source) + ' <span class="kind">' + esc(st.kind) + '</span>' + linkHtml(standLink(st.name)), esc(st.country), esc(st.ability)];
+      return '<tr>' + cells.map((c, i) => '<td data-l="' + STAND_LABELS[i] + '">' + c + '</td>').join('') + '</tr>';
+    }).join('')
+    : '<tr><td colspan="5" class="empty">当てはまるスタンドはありません</td></tr>';
+  return rows.length;
+}
+
+function apply() {
+  $('cats').innerHTML = chips('c', [ALL, ...nameKinds], state.nameKind, k => k === ALL ? characters.length : countBy(characters, 'kind', k), '名前：');
+  const filter = { query: state.query, kind: state.nameKind };
+  let shown = 0;
+  document.querySelectorAll('.sec').forEach((sec, i) => {
+    const cards = sec.querySelectorAll('.card');
+    let visible = 0;
+    TEAMS[i].members.forEach((ch, j) => {
+      const ok = matchCharacter(ch, filter);
+      cards[j].classList.toggle('hide', !ok);
+      if (ok) visible++;
+    });
+    sec.classList.toggle('hide', visible === 0);
+    shown += visible;
+  });
+  const standsShown = renderStands();
+  $('hit').textContent = (state.query || state.nameKind !== ALL) ? 'キャラ ' + shown + '人、スタンド ' + standsShown + '体が当てはまります' : '';
+}
+
+renderStatic();
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.standKind = b.dataset.k; renderStands(); });
+$('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.nameKind = b.dataset.c; apply(); });
+$('q').addEventListener('input', e => { state.query = e.target.value; apply(); });
+apply();
