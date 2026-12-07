@@ -66,14 +66,14 @@ h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-wei
 .card .yomi{color:var(--sub);font-size:14px;margin-left:6px;font-family:"Zen Kaku Gothic New",sans-serif}
 .card .mean{font-weight:700;color:var(--pink);margin-top:2px}
 .card .desc{font-size:15px;margin-top:6px}
-.card .quote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--pink);font-weight:700;font-size:15px}
+.card .quote{margin:8px 0 0;padding-left:10px;border-left:3px solid var(--pink);font-weight:700;font-size:15px}
 .card .sd{background:var(--tile);padding:14px 18px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
 .card .rec{width:40px;height:40px}
 .card .sn{font-weight:700;font-size:16px}
 .card .sn small{font-weight:400;color:var(--sub);font-size:12px;display:block}
 .card .src{font-size:14px;margin-top:4px}
 .card .src b{color:var(--goldtx)}
-.card .ab{font-size:14px;color:var(--sub);margin-top:2px}
+.card .ab{font-size:14px;color:var(--sub);margin-top:2px}.card .desc+.quote{margin-top:12px}
 .lks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .lk{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .lk::before{content:"";width:14px;height:14px;border-radius:3px;flex:none}

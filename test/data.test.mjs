@@ -111,8 +111,8 @@ test('チーム紹介の「N人中M人が食べ物」はデータと合う', () 
 
 test('名台詞はいるキャラにだけ付く', () => {
   const names = new Set(characters.map(c => c.who));
-  for (const [who, text] of Object.entries(QUOTES)) {
+  for (const [who, lines] of Object.entries(QUOTES)) {
     assert.ok(names.has(who), who);
-    assert.ok(text, who);
+    assert.ok(lines.length > 0 && lines.every(l => l.trim()), who);
   }
 });

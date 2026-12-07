@@ -3,6 +3,7 @@ import { TEAMS, STANDS, QUOTES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from './
 
 export const ALL = 'すべて';
 export const characters = TEAMS.flatMap(t => t.members);
+// 台詞の配列か undefined
 export const quoteOf = ch => QUOTES[ch.who];
 export const standByName = name => STANDS.find(s => s.name === name);
 
