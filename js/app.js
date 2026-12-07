@@ -14,9 +14,12 @@ function cardHtml(ch) {
   const standPart = st
     ? '<div class="sn"><small>スタンド</small>' + esc(st.name) + '</div><div class="src"><b>元ネタ</b>　' + esc(st.source) + '</div><div class="ab">' + esc(st.ability) + '</div>' + linkHtml(standLink(st.name))
     : '<div class="sn"><small>スタンド</small>作中で描かれていない</div>';
-  return '<article class="card">'
+  const art = ch.image
+    ? '<img class="pic" src="images/food/' + esc(ch.image) + '.webp" alt="' + esc(ch.dish) + 'の水彩画" width="640" height="640" loading="lazy" decoding="async">'
+    : '';
+  return '<article class="card">' + art
     + '<div class="top"><div class="who">' + esc(ch.who) + '</div><span class="tag ' + NAME_KINDS[ch.kind].cls + '">' + esc(ch.kind) + '</span></div>'
-    + '<div class="nm"><div class="ic">' + icon(ch.icon) + '</div><div>'
+    + '<div class="nm' + (ch.image ? ' noic' : '') + '">' + (ch.image ? '' : '<div class="ic">' + icon(ch.icon) + '</div>') + '<div>'
     + '<div class="word">' + esc(ch.word) + '<span class="yomi">' + esc(ch.yomi) + '</span></div>'
     + '<div class="mean">' + esc(ch.meaning) + '</div><div class="desc">' + esc(ch.desc) + '</div>' + linkHtml(wordLink(ch.word))
     + '</div></div>'

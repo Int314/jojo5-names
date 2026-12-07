@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
 import { TEAMS, STANDS, NAME_KINDS, STAND_KINDS, COUNTRIES, IMAGE_QUERY, MUSIC_QUERY, TAROT_QUERY } from '../js/data.js';
 import { hasIcon } from '../js/icons.js';
 import { ALL, characters, standByName, wordLink, standLink, matchCharacter, matchStand } from '../js/model.js';
@@ -8,11 +9,24 @@ test('キャラのスタンドはすべて一覧に載っている', () => {
   for (const ch of characters) if (ch.stand) assert.ok(standByName(ch.stand), ch.who + ' → ' + ch.stand);
 });
 
-test('キャラの種類とアイコンは定義済みのものだけ', () => {
+test('キャラの種類は定義済みのものだけ', () => {
+  for (const ch of characters) assert.ok(ch.kind in NAME_KINDS, ch.who);
+});
+
+test('食べ物のキャラには料理の絵、それ以外には定義済みのアイコンがある', () => {
   for (const ch of characters) {
-    assert.ok(ch.kind in NAME_KINDS, ch.who);
-    assert.ok(hasIcon(ch.icon), ch.who + ' の ' + ch.icon);
+    if (ch.kind === '食べ物') {
+      assert.ok(existsSync(new URL('../images/food/' + ch.image + '.webp', import.meta.url)), ch.who + ' の ' + ch.image);
+      assert.ok(ch.dish, ch.who);
+    } else {
+      assert.ok(hasIcon(ch.icon), ch.who + ' の ' + ch.icon);
+    }
   }
+});
+
+test('料理の絵はすべてどれかのキャラに使われている', () => {
+  const used = new Set(characters.map(c => c.image + '.webp'));
+  for (const file of readdirSync(new URL('../images/food/', import.meta.url))) assert.ok(used.has(file), file);
 });
 
 test('スタンドの種類と国は傾向グラフの項目に入っている', () => {
