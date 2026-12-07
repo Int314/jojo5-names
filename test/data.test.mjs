@@ -87,3 +87,20 @@ test('index.html が読み込む手元のファイルはすべてある', () => 
   assert.ok(paths.includes('favicon.svg') && paths.includes('apple-touch-icon.png'));
   for (const p of paths) assert.ok(existsSync(new URL('../' + p, import.meta.url)), p);
 });
+
+test('英語の元ネタ名と全角英字でも検索できる', () => {
+  const stands = q => STANDS.filter(st => matchStand(st, { query: q, kind: ALL })).map(s => s.name);
+  const chars = q => characters.filter(ch => matchCharacter(ch, { query: q, kind: ALL })).map(c => c.who);
+  assert.deepEqual(stands('Spice Girls'), ['スパイス・ガール']);
+  assert.deepEqual(chars('spice girls'), ['トリッシュ・ウナ']);
+  assert.deepEqual(chars('Ｇｉｏｒｎｏ'), ['ジョルノ・ジョバァーナ']);
+});
+
+test('チーム紹介の「N人中M人が食べ物」はデータと合う', () => {
+  for (const t of TEAMS) {
+    const m = t.lead.match(/(\d+)人中(\d+)人が食べ物/);
+    if (!m) continue;
+    assert.equal(Number(m[1]), t.members.length, t.name);
+    assert.equal(Number(m[2]), t.members.filter(c => c.kind === '食べ物').length, t.name);
+  }
+});

@@ -31,9 +31,11 @@ function renderStatic() {
   $('list').innerHTML = TEAMS.map(t => '<section class="sec band" id="' + t.id + '" style="--c:' + t.color + '"><div class="wrap"><h2>' + esc(t.name) + '</h2><p class="lead">' + esc(t.lead) + '</p><div class="grid">' + t.members.map(cardHtml).join('') + '</div></div></section>').join('');
   $('nav').innerHTML = TEAMS.map(t => '<a href="#' + t.id + '">' + esc(t.name) + '</a>').join('') + '<a href="#trend">傾向</a><a href="#stands">スタンド一覧</a><a href="#dict">ミニ辞典</a>';
 
+  const maxTeam = Math.max(...TEAMS.map(t => t.members.length));
+  $('teams').style.setProperty('--max', maxTeam);
   $('teams').innerHTML = TEAMS.map(t => {
     const label = t.name + '：' + nameKinds.map(k => k + ' ' + countBy(t.members, 'kind', k) + '人').join('、');
-    return '<div class="tm"><span>' + esc(t.name) + '</span><div class="st" role="img" aria-label="' + esc(label) + '">' + t.members.map(m => '<i style="background:' + NAME_KINDS[m.kind].color + '"></i>').join('') + '</div></div>';
+    return '<div class="tm"><span>' + esc(t.name) + '<small>' + t.members.length + '人</small></span><div class="st" role="img" aria-label="' + esc(label) + '">' + t.members.map(m => '<i style="background:' + NAME_KINDS[m.kind].color + '"></i>').join('') + '</div></div>';
   }).join('');
   $('legend').innerHTML = nameKinds.map(k => '<span style="--k:' + NAME_KINDS[k].color + '">' + esc(k) + ' ' + countBy(characters, 'kind', k) + '人</span>').join('');
 
@@ -50,13 +52,21 @@ function renderStatic() {
   $('dl').innerHTML = DICTIONARY.map(d => '<div><b>' + esc(d.word) + '</b><i>' + esc(d.yomi) + '</i><p>' + esc(d.meaning) + '</p></div>').join('');
 }
 
-const chips = (attr, values, current, count, prefix = '') => values.map(v =>
-  '<button type="button" class="chip" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === current) + '">' + esc(prefix + v) + '（' + count(v) + '）</button>').join('');
+// ボタンは一度だけ作り、押されたら aria-pressed だけ切り替える（作り直すとキーボードの選択位置が外れる）
+function chipGroup(id, values, count, prefix, onPick) {
+  const el = $(id);
+  el.innerHTML = values.map(v => '<button type="button" class="chip" data-v="' + esc(v) + '" aria-pressed="' + (v === ALL) + '">' + esc(prefix + v) + '（' + count(v) + '）</button>').join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    onPick(b.dataset.v);
+  });
+}
 
 const STAND_LABELS = ['スタンド', '使い手', '元ネタ', '国', '能力'];
 
 function renderStands() {
-  $('filters').innerHTML = chips('k', [ALL, ...STAND_KINDS], state.standKind, k => k === ALL ? STANDS.length : countBy(STANDS, 'kind', k));
   const rows = STANDS.filter(st => matchStand(st, { query: state.query, kind: state.standKind }));
   $('stbody').innerHTML = rows.length
     ? rows.map(st => {
@@ -68,7 +78,6 @@ function renderStands() {
 }
 
 function apply() {
-  $('cats').innerHTML = chips('c', [ALL, ...nameKinds], state.nameKind, k => k === ALL ? characters.length : countBy(characters, 'kind', k), '名前：');
   const filter = { query: state.query, kind: state.nameKind };
   let shown = 0;
   document.querySelectorAll('.sec').forEach((sec, i) => {
@@ -83,11 +92,12 @@ function apply() {
     shown += visible;
   });
   const standsShown = renderStands();
-  $('hit').textContent = (state.query || state.nameKind !== ALL) ? 'キャラ ' + shown + '人、スタンド ' + standsShown + '体が当てはまります' : '';
+  const filtered = state.query || state.nameKind !== ALL || state.standKind !== ALL;
+  $('hit').textContent = filtered ? 'キャラ ' + shown + '人、スタンド ' + standsShown + '体が当てはまります' : '';
 }
 
 renderStatic();
-$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.standKind = b.dataset.k; renderStands(); });
-$('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.nameKind = b.dataset.c; apply(); });
+chipGroup('cats', [ALL, ...nameKinds], k => k === ALL ? characters.length : countBy(characters, 'kind', k), '名前：', v => { state.nameKind = v; apply(); });
+chipGroup('filters', [ALL, ...STAND_KINDS], k => k === ALL ? STANDS.length : countBy(STANDS, 'kind', k), '', v => { state.standKind = v; apply(); });
 $('q').addEventListener('input', e => { state.query = e.target.value; apply(); });
 apply();

@@ -18,14 +18,17 @@ export function standLink(name) {
   return null;
 }
 
-const norm = s => s.trim().toLowerCase();
+// 全角英数も半角と同じに扱う（Ｇｉｏｒｎｏ → giorno）
+const norm = s => s.normalize('NFKC').trim().toLowerCase();
+
+// 英語の元ネタ名（YouTube の検索語）でも探せるようにする
+const standText = st => norm([...Object.values(st), MUSIC_QUERY[st.name] ?? ''].join(' '));
 
 // キャラはスタンドの情報でも引っかかるようにする（バンド名で探せる）
-export function characterText(ch) {
+function characterText(ch) {
   const st = ch.stand ? standByName(ch.stand) : null;
-  return norm([ch.who, ch.word, ch.yomi, ch.meaning, ch.desc, ch.kind, ...(st ? Object.values(st) : [])].join(' '));
+  return norm([ch.who, ch.word, ch.yomi, ch.meaning, ch.desc, ch.kind].join(' ')) + ' ' + (st ? standText(st) : '');
 }
-const standText = st => norm(Object.values(st).join(' '));
 
 export function matchCharacter(ch, { query, kind }) {
   const q = norm(query);
